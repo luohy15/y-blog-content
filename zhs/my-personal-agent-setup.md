@@ -3,15 +3,17 @@ tags: [ai-agent]
 ---
 # 我的 Personal Agent 配置：统一入口，连接一切
 
-![架构图：桌面、平板和手机通过 Web 或 Telegram 接入同一个 y-agent；agent CLI（Claude Code、Codex 或 Pi）在选定的执行节点上跑任务，文件留在节点，任务记录在 RDS；自建 relay 与 Claude、GPT、Grok 等模型来源是概念关联，各家接入方式和订阅限制需分别确认。](https://cdn.luohy15.com/blog/images/my-ai-dev-setup.svg)
+![架构图：桌面、平板和手机通过 Web 或 Gateway 接入同一个 y-agent；agent CLI（Claude Code、Codex、Pi 或 Antigravity）在选定的执行节点上跑任务，文件留在节点，任务记录在 RDS；模型接入按 bot 配置，DeepSeek 是大多数 chat 用的模型，另有 Claude、GPT、Grok 的订阅和其他给单个 bot 用的模型，各家接入方式和订阅限制需分别确认。](https://cdn.luohy15.com/blog/images/my-ai-dev-setup.svg)
 
 最近看到一篇[《我的 agent 配置方案》](https://knowledge.you-find.me/articles/9c37a536-d589-4508-8f14-870f19b24735)，把自己的工具按 Client、Memory、Runtime、Gateway 和模型来源拆开讲。我觉得这个视角挺好，也照着梳理一下我现在这套。
 
 先说我想解决的问题：**有个需求时，我不想先打开电脑、找到项目、启动 Terminal，再开始跟 agent 聊。** 手机上能把需求说清楚，它就应该能开始干。等轮到我做决定或验收时，再叫我。
 
-所以我把默认工作环境留在 EC2 上，用 y-agent 作为统一入口，不管是在桌面还是手机上。Telegram 也接进来，作为一个更好用的对话输入框。代码、笔记和任务记录留在自己的系统里，不跟着某一个聊天窗口走。
+所以我把默认工作环境留在 EC2 上，用 y-agent 作为统一入口，不管是在桌面还是手机上。Telegram 和 WeChat 通过一层 Gateway 接进来，作为更好用的对话输入框。代码、笔记和任务记录留在自己的系统里，不跟着某一个聊天窗口走。
 
 叫它 personal agent 而不是开发配置，是因为交给它的不只是代码。Todo、笔记、日历、财务记录都在同一套系统里，准备一趟出行、想清楚一个决定，也走同一个入口。开发仍然是我用得最多的场景，所以下面的例子大多是写代码，但结构是一样的。
+
+> **2026 年 12 月更新：** 我平时用得最多的模型换成了 DeepSeek，backend 列表里也多了一个 CLI，聊天入口改成了接入 Telegram 和 WeChat 的 Gateway。下面的内容按现在的情况改过，历史部分保持原样。
 
 ## 在波士顿试过一次：只带平板，能不能工作
 
@@ -33,24 +35,24 @@ tags: [ai-agent]
 
 | 这一层管什么 | 我现在用什么 |
 | --- | --- |
-| 从哪里发需求、看结果 | y-agent 作为桌面和手机的统一入口，接入 Telegram 作为对话输入框 |
+| 从哪里发需求、看结果 | Web 界面，或者接入 Telegram、WeChat 的 Gateway |
 | 背景、个人记录和任务状态存哪里 | 执行节点上的文件 + RDS 里的数据库 |
-| 谁读代码、改文件、跑命令 | Claude Code / Codex / Pi，一个 chat 固定一个 backend |
+| 谁读代码、改文件、跑命令 | Claude Code / Codex / Pi / Antigravity，一个 chat 固定一个 backend |
 | 在哪台机器上跑 | 执行节点：默认是 EC2，也可以是我自己注册的机器 |
-| 模型请求怎么接出去 | 自建 relay service，维护自己的 fork |
-| 模型来源 | Claude / GPT / Grok 的订阅，以及 relay 接进来的其他模型 |
+| 模型请求怎么接出去 | 每个 bot 的 connection entry，把地址和模型配在一起 |
+| 模型来源 | 现在主要用 DeepSeek，另有 Claude / GPT / Grok 的订阅，以及给单个 bot 配的其他模型 |
 
 这不是六个服务串成的一条流水线。文件和数据库是工作时按需读写的资料，不是模型请求必须经过的一站。模型来源也不等于执行方式：用哪个 CLI 执行、在哪台机器上跑、选哪个模型，是三个不同的问题。
 
 下面按一次需求怎么走来讲。
 
-## 入口：y-agent 是统一入口，Telegram 是输入框
+## 入口：y-agent 是统一入口，Gateway 是输入框
 
 [y-agent](https://github.com/luohy15/y-agent) 是我的 universal 入口。不管是在桌面还是手机上，跟 agent 对话、管理任务、看上下文和结果，都围绕这一套系统。
 
-Telegram 的角色更简单：一个更好用的对话输入框。它已经把聊天交互做得很顺手，我接进来用，就不用花太多时间打磨自己的输入框了。
+Web 界面是 y-agent 自带的客户端。我也想从平时用的聊天软件里直接找到它，所以在它们和 y-agent 之间加了一层 Gateway。Telegram 和 WeChat 本来就把聊天交互做得很顺手。Gateway 把任一边来的消息变成 y-agent 里的一轮对话，再把回复发回原来那个 app，我就不用花太多时间打磨自己的输入框了。发通知时它会挑一个可用的通道：现在默认走 WeChat，Telegram 作为 fallback。
 
-所以不是桌面用 y-agent、手机用另一套 Telegram 系统。Telegram 只是接入 y-agent 的一种方式，任务和上下文还是同一份，换个设备也不用重新介绍项目。
+所以不是 Web 上一套 y-agent、每个聊天软件再各配一套。两条通道进的还是同一份任务和上下文，换个 app 也不用重新介绍项目。
 
 比如想改一个功能，我先把要什么说清楚。需要持续跟踪的工作会记成一个 todo，后面的讨论、方案和改动都围绕这个任务展开，而不是聊完一段之后再想办法从历史消息里捞。
 
@@ -74,15 +76,15 @@ Telegram 的角色更简单：一个更好用的对话输入框。它已经把�
 
 ## 执行：一个 chat 一个 agent CLI，任务编排放外面
 
-真正读代码、编辑文件、跑命令的是 agent CLI。Claude Code 还是我用得最多的，也有一段时间是唯一的一个。现在 Codex 和 Pi 也重新跑起来了。三个都是外部 CLI，我没有自己再写一套 coding agent 的执行循环。
+真正读代码、编辑文件、跑命令的是 agent CLI。Claude Code 还是我用得最多的 backend，也有一段时间是唯一的一个。现在 Codex 和 Pi 也重新跑起来了，十一月最后几天又加了 agy，也就是 Antigravity 的 CLI。这些都是外部 CLI，我没有自己再写一套 coding agent 的执行循环。
 
-Execution backend 是负责工具调用循环、自己维护 session 的那个 coding CLI。模型是在它里面回答问题的那个。y-agent 给一个 chat 选 backend，模型来自这个 chat 的 bot 配置。我以前习惯让「Claude Code」同时代表这两层，这次改起来才发现这种说法不够用。
+Execution backend 是负责工具调用循环、自己维护 session 的那个 coding CLI。模型是在它里面回答问题的那个。y-agent 给一个 chat 选 backend，模型来自这个 chat 的 bot 配置。现在大多数 chat 是在 Claude Code 里跑 DeepSeek，backend 的名字和模型的名字已经对不上了。我以前习惯让「Claude Code」同时代表这两层，这次改起来才发现这种说法不够用。
 
-三个 backend 对上层来说都是同一套东西。拆任务、派 session、加载 skill、todo 和子任务记录，都不属于某一个 CLI。Backend 只是最后真正跑着的那个进程。
+这几个 backend 对上层来说都是同一套东西。拆任务、派 session、加载 skill、todo 和子任务记录，都不属于某一个 CLI。Backend 只是最后真正跑着的那个进程。
 
 每个 chat 创建时就把 backend 定下来。后面可以换 bot，但只能换同一个 backend 上有连接的 bot。从 Codex chat 切到一个只有 Claude Code 连接的 bot，会被直接拒绝，而不是悄悄开一个新 session。每个 CLI 用自己的格式恢复 session，我看到的是 y-agent 的 transcript，不是 CLI 自己的那份。要换 harness，就开一个新 chat。
 
-我前后跑过好几个 backend，也砍过。七月底把 Codex、Pi 和其他几个都删了，只留 Claude Code，因为每多一个 backend 就多一套要维护的集成。十一月 Codex 先加回来，几天后 Pi 也回来了，这次共用一套 launch、输出流、session resume 和运行中 steer 的约定。变的是这层约定：再加第二个、第三个 CLI，不用把整个 session 生命周期重写一遍。
+我前后跑过好几个 backend，也砍过。七月底把 Codex、Pi 和其他几个都删了，只留 Claude Code，因为每多一个 backend 就多一套要维护的集成。十一月 Codex 先加回来，几天后 Pi 也回来了，月底 agy 也接上，这次共用一套 launch、输出流、session resume 和运行中 steer 的约定。变的是这层约定：再加一个 CLI，不用把整个 session 生命周期重写一遍。
 
 但一个需求要怎么拆、派给哪个 session、结果怎么交接，我放在 y-agent 这一层。
 
@@ -102,33 +104,33 @@ Execution backend 是负责工具调用循环、自己维护 session 的那个 c
 
 这么做不是为了快，是因为有些活得在特定机器上做，要用它本地的工具、文件或网络。代价是每台节点都要装好 CLI、登录好账号、准备好工作目录，而且要一直保持这个状态。
 
-默认节点由 bot 的 relay 凭证启动；节点也可以配置成用它自己的 Claude 登录，不走 relay。这个选择属于节点，不属于某个 chat。
+默认节点由 bot 的模型凭证启动；节点也可以配置成用它自己的 Claude 登录。这个选择属于节点，不属于某个 chat。
 
-## 接入：自建 relay，模型来源和工作环境分开
+## 接入：按 bot 选模型，和工作环境分开
 
-模型接入这一层，我用的是自建的 [claude-relay-service](https://github.com/luohy15/claude-relay-service)，维护了一个自己的 fork。订阅有 Claude、GPT、Grok，relay 里也接了 DeepSeek、Kimi、Qwen、GLM 这些我平时会用的模型。
+现在用得最多的模型是 DeepSeek。订阅有 Claude、GPT、Grok，另外还有几个模型配置给单独的 bot 用。请求走哪个地址，是 bot 配置的一部分。
 
 这里我刻意把几件事分开：
 
 - y-agent 管我怎么交付任务、找回上下文。
-- Claude Code、Codex 或 Pi 管一个 session 怎么调用工具把活干下去。
+- Claude Code、Codex、Pi 或 Antigravity 管一个 session 怎么调用工具把活干下去。
 - 执行节点管进程和工作目录落在哪台机器上。
-- Relay 管模型请求的接入和转发。
+- Bot 配置管一个 session 用哪个地址和模型。
 - 订阅和各家账号提供模型能力，不是存项目状态的地方。
 
-一个 bot 配置现在可以带一组有序的 connection entry。每条 entry 是 backend、协议地址和模型名的组合，第一条是默认。比如 Kimi 这条 bot，第一条是 Claude Code，第二条是 Pi，两条都指向同一个模型，都走 relay。Relay 给 Claude Code 和 Pi 提供一种协议的入口，给 Codex 提供另一种，所以地址跟着 backend 走，而不是靠猜。
+一个 bot 配置现在可以带一组有序的 connection entry。每条 entry 是 backend、协议地址和模型名的组合，第一条是默认。我用得最多的那个 bot 只有一条：Claude Code、一个地址和一个 DeepSeek 模型。比如有条 bot 配了两条 entry，第一条是 Claude Code，第二条是 Pi，两条都指向同一个模型，走同一个地址。Codex 用的协议地址和 Claude Code、Pi 不一样，所以地址跟着 backend 走，而不是靠猜。
 
 我不想每换一个模型，就连工作入口和任务记录一起换掉。至少代码在哪、方案在哪、哪些事还没做完，这些不应该依赖我这次选了哪家模型。
 
 不过，分层不等于所有组合天然兼容。接口、工具调用和各家订阅的使用限制，仍然得分别确认。这里列的是我自己的配置，不是一份“买了订阅就能统一当 API 用”的教程。
 
-自建也有边界。工作记录由我自己保存，不代表模型推理在本地完成；送给模型的上下文仍会离开这台机器。多一个 relay，也多一层需要自己维护的服务。
+自己维护也有边界。工作记录留在我这里，不代表模型推理在本地完成；送给模型的上下文仍会离开这台机器。模型或者地址换了，也还是我自己处理。
 
 ## 串起来：我负责两头，中间让它跑
 
 拿一个普通功能需求举例，我希望它这样走：
 
-1. 我从 Telegram 或 Web 说清楚需求，留下一个可跟踪的任务。
+1. 我从 Web 或 Gateway 说清楚需求，留下一个可跟踪的任务。
 2. Agent 读取项目和已有材料，必要时先出方案。
 3. 执行 session 在选定的 backend 和节点上改代码、做检查，review session 再看改动。
 4. 方案、review 结论和进度都挂回任务，不只留在各自的聊天里。
@@ -142,7 +144,7 @@ Execution backend 是负责工具调用循环、自己维护 session 的那个 c
 
 ## 代价也很直接
 
-这套东西不是装完就不用管了。EC2、数据库、relay、客户端，以及它们之间的状态衔接，都成了我自己的维护工作。出了问题，不能只怪模型。
+这套东西不是装完就不用管了。EC2、数据库、客户端，以及它们之间的状态衔接，都成了我自己的维护工作。出了问题，不能只怪模型。
 
 每加一个 backend，就多一个要安装、登录、跟着升级的 CLI；每加一个节点，就多一台要保持在线、装好工作目录的机器。共用约定降低的是前一种成本，对后一种没有帮助。
 

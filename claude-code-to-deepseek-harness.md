@@ -20,15 +20,11 @@ The model went first. Most chats switched to DeepSeek, still wrapped in Claude C
 
 Then the harness. Claude Code's loop is closed source, so I can configure it but can't freely change what it sends out. DSH is DeepSeek Harness, and the command is `dsh`. It's in developer preview now, MIT licensed, with its own agent loop. Most behavior is left to plugins: tools, sessions, storage, the model loop. I can read `dsh`'s loop and change it.
 
-I've been calling different agents from y-agent ([my personal agent](https://luohy15.com/2026/09/27/my-personal-agent-setup)), and changing the model is just editing a bot config: an endpoint, a key, a model name.
+I've been calling different agents from y-agent ([my personal agent](https://luohy15.com/2026/09/27/my-personal-agent-setup)), and changing the model is just editing a bot config: an endpoint, a key, a model name. My todos, notes, and chat records aren't inside the model, so changing the model didn't move my work. Changing the harness meant adding a backend. When I wired in Codex, Pi, and agy earlier, I had already unified the contract for startup, output streaming, session resume, and steering a run in progress, so `dsh` fitting that contract meant one more adapter.
 
-My todos, notes, and chat records aren't inside the model, so changing the model didn't move my work. Changing the harness meant adding a backend.
+The first switch to `dsh` had problems. Same model, same task, clearly worse output. I looked at the request bodies in the gateway: model, route, key all the same. The difference was the thinking option. Claude Code sends adaptive thinking on every call, and `dsh` at the time sent none, because it was set to disabled on that route.
 
-When I wired in Codex, Pi, and agy earlier, I had already unified the contract for startup, output streaming, session resume, and steering a run in progress. `dsh` fitting that contract just meant writing one more adapter.
-
-The first switch had problems. Same model, same task, clearly worse output. I compared the requests in the gateway: model, route, key all the same. The difference was thinking. Claude Code sends adaptive thinking on every call, and `dsh` at the time sent none, because it was set to disabled on that route.
-
-The fix was a small plugin: wrap the outgoing request, set `thinking` to `adaptive`, and take effort from the chat's setting. `dsh` accepts five levels and defaults to high, which matches Claude Code's level.
+The fix was a small plugin: wrap the outgoing request, set `thinking` to `adaptive`, and take effort from the chat's setting.
 
 My DeepSeek route goes through OpenRouter, and this same plugin covered three other things on that path. When OpenRouter sends null cache counters, it zeroes two fields so `dsh` doesn't throw `MALFORMED_RESPONSE` at the start of a turn. It also tags every request with `x-session-id` to group usage, and pulls the `cost` reported in the stream into my cost records.
 

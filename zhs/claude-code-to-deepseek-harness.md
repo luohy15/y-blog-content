@@ -20,15 +20,11 @@ tags: [ai-agent]
 
 然后就是 harness 了，Claude Code 的 loop 闭源，我只能配置它，不能随意改它发出去的东西。DSH 是 DeepSeek Harness，命令是 `dsh`。现在是 developer preview，MIT 许可，有自己的 agent loop。大部分行为交给插件：工具、会话、存储、模型循环。`dsh` 的 loop 我能读、能改。
 
-我一直在 y-agent（[我的个人 agent](https://luohy15.com/zhs/2026/09/27/my-personal-agent-setup)）上调用不同的 agent，换模型就是改 bot 配置：一个 endpoint、一个 key、一个模型名。
+我一直在 y-agent（[我的个人 agent](https://luohy15.com/zhs/2026/09/27/my-personal-agent-setup)）上调用不同的 agent，换模型就是改 bot 配置：一个 endpoint、一个 key、一个模型名，todo、note、chat 记录都不在模型里，所以换模型没有把工作搬走。换 harness 是加一个 backend，之前接 Codex、Pi 和 agy 的时候，我已经把启动、输出流、会话恢复、运行中 steer 这套契约统一了。`dsh` 能套进这套契约，就只是再写一个 adapter。
 
-todo、note、chat 记录都不在模型里，所以换模型没有把工作搬走。换 harness 是加一个 backend。
+一开始切到 `dsh` 有一些问题，同一个模型、同样的任务，输出明显更差。去网关里看请求body，模型、路由、key 都一样，差别在 thinking 选项：Claude Code 每次调用都发 adaptive thinking，那时的 `dsh` 完全不发，这条路由上被设成了 disabled。
 
-之前接 Codex、Pi 和 agy 的时候，我已经把启动、输出流、会话恢复、运行中 steer 这套契约统一了。`dsh` 能套进这套契约，就只是再写一个 adapter。
-
-一开始切过去有一些问题。同一个模型、同样的任务，输出明显更差。去网关里对请求，模型、路由、key 都一样，差别在 thinking：Claude Code 每次调用都发 adaptive thinking，那时的 `dsh` 完全不发，这条路由上被设成了 disabled。
-
-修起来是一个小插件：包住出站请求，把 `thinking` 设成 `adaptive`，effort 取这个 chat 的设置。`dsh` 接受五档，默认 high，正好和 Claude Code 那档对上。
+修起来是一个小插件：包住出站请求，把 `thinking` 设成 `adaptive`，effort 取这个 chat 的设置。
 
 我的 DeepSeek 路由走的是 OpenRouter，这个小插件顺手补了那条路上另外三件事。OpenRouter 发来 null 缓存计数时，它把两个字段归零，免得 `dsh` 一开轮就报 `MALFORMED_RESPONSE`。它还给每个请求带上 `x-session-id` 归组用量，把流里报的 `cost` 也捞出来，写进成本记录。
 

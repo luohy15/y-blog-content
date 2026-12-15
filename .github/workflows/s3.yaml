@@ -79,6 +79,20 @@ jobs:
             --cache-control "public, max-age=0, must-revalidate" \
             --delete
 
+          aws s3 sync ./ s3://${{ env.S3_BUCKET_NAME }}/blog/ \
+            --exclude "*" \
+            --include "robots.txt" \
+            --content-type "text/plain; charset=utf-8" \
+            --cache-control "public, max-age=0, must-revalidate" \
+            --delete
+
+          aws s3 sync ./ s3://${{ env.S3_BUCKET_NAME }}/blog/ \
+            --exclude "*" \
+            --include "sitemap.xml" \
+            --content-type "application/xml; charset=utf-8" \
+            --cache-control "public, max-age=0, must-revalidate" \
+            --delete
+
           # The .md sync deletes dropped redirect keys; active stubs are excluded above.
           : > "$RUNNER_TEMP/redirect-empty"
           while IFS=$'\t' read -r key location; do

@@ -56,7 +56,14 @@ for (const lang of languages) {
       fail(`Invalid post path or tags in ${indexPath}, entry ${number + 1}`);
     }
     keys.add(key);
-    posts.push({ title: entry.title, create_time: entry.create_time, key, tags: entry.tags ?? [] });
+    posts.push({
+      title: entry.title,
+      create_time: entry.create_time,
+      update_time: entry.update_time,
+      key,
+      slug,
+      tags: entry.tags ?? [],
+    });
   }
   if (!keys.has(page(lang, 'about.md'))) fail(`Missing About in ${indexPath}`);
   posts.sort((a, b) => b.create_time.localeCompare(a.create_time));
@@ -111,6 +118,34 @@ const entries = [...indexes.keys()].map((lang) => {
   return `- ${label}: [About](${link(page(lang, 'index.md'))}), [Writing](${link(page(lang, 'writing.md'))}), [Tags](${link(page(lang, 'tags.md'))})`;
 });
 add('llms.txt', `# Huayi Luo\n\nPersonal writing on software, AI agents, and travel.\n\nAppend .md to a page URL to read its Markdown. The home page is /index.md.\n\n## Languages\n\n${entries.join('\n')}\n\n## English articles and pages\n\n${indexes.get('').map(postLine).join('\n')}`);
+
+add('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml`);
+
+const sitemapUrls = [];
+for (const [lang, posts] of indexes) {
+  const prefix = lang ? `/${lang}` : '';
+  const url = (path) => `${site}${prefix}${path}`;
+  sitemapUrls.push({ loc: lang ? `${site}${prefix}` : `${site}/` });
+  sitemapUrls.push({ loc: url('/writing') });
+  sitemapUrls.push({ loc: url('/tags') });
+  for (const tag of tagIndexes.get(lang)) {
+    sitemapUrls.push({ loc: url(`/tags/${tag}`) });
+  }
+  for (const post of posts) {
+    if (post.slug === 'about') continue;
+    const [yyyy, mm, dd] = post.create_time.split('-');
+    const lastmod = typeof post.update_time === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(post.update_time)
+      ? post.update_time
+      : post.create_time;
+    sitemapUrls.push({ loc: url(`/${yyyy}/${mm}/${dd}/${post.slug}`), lastmod });
+  }
+}
+add('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapUrls.map(({ loc, lastmod }) => lastmod
+    ? `  <url><loc>${loc}</loc><lastmod>${lastmod}</lastmod></url>`
+    : `  <url><loc>${loc}</loc></url>`).join('\n')}
+</urlset>`);
 
 for (const [key, text] of outputs) {
   mkdirSync(dirname(join(root, key)), { recursive: true });

@@ -6,11 +6,11 @@
 
 Software engineer who likes building AI tools and tinkering with new tech across languages.
 
-Currently at <a href="https://www.alphavantage.co/" onclick="gtag('event', 'luohy15_to_alphavantage')">Alpha Vantage</a> (YC S18), working on cloud infrastructure for realtime financial data and LLM-based data processing.
+I’m currently working at [Alpha Vantage](https://www.alphavantage.co/) (YC S18), where I build AI-powered financial tools. I work on [trading-agents.ai](https://trading-agents.ai), Alpha Vantage's deployment of [TradingAgents](https://github.com/TauricResearch/TradingAgents) (a multi-agent LLM framework for financial trading analysis), the [Alpha Vantage MCP Server](https://github.com/alphavantage/alpha_vantage_mcp), and [Congress Trades](https://congress-trades.ai).
 
-Previously at Lingxin Intelligence (acquired by Zhipu AI), Alibaba Cloud, and BizSeer. Tsinghua CS, class of 2019.
+On the side, I build personal AI infrastructure. [y-agent](https://github.com/luohy15/y-agent) is my open-source toolkit for orchestrating AI agents: session trees, hot-loadable modules, model and provider routing, and a benchmark module comparing models and coding-agent harnesses. It powers my daily workflow across Telegram, web, and DeepSeek Harness. I also build [Yovy](https://yovy.app), my personal agent app.
 
-I spend a lot of my free time on open source — [y-agent](https://github.com/luohy15/y-agent) is a simple agent app I built, and I contributed to [TradingAgents](https://github.com/TauricResearch/TradingAgents), a multi-agent LLM trading framework.
+Previously, I worked at Lingxin Intelligence (now LingX Intelligence), Alibaba Cloud, and BizSeer. I graduated from Tsinghua University in 2019 with a degree in Computer Science.
 
 ## Find me at
 

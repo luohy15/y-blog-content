@@ -6,11 +6,11 @@
 
 AIツールを作ったり、いろんなプログラミング言語を触ったりするのが好きなソフトウェアエンジニアです。
 
-現在 [Alpha Vantage](https://www.alphavantage.co/)（YC S18）でエンジニアとして、リアルタイム金融データのクラウドインフラと LLM ベースのデータ処理に取り組んでいます。
+現在 [Alpha Vantage](https://www.alphavantage.co/)（YC S18）でエンジニアとして、AI を活用した金融ツールを作っています。[trading-agents.ai](https://trading-agents.ai)（Alpha Vantage 版の [TradingAgents](https://github.com/TauricResearch/TradingAgents)、マルチエージェント LLM による金融トレーディング分析フレームワーク）、[Alpha Vantage MCP Server](https://github.com/alphavantage/alpha_vantage_mcp)、[Congress Trades](https://congress-trades.ai) に取り組んでいます。
 
-以前は Lingxin Intelligence（Zhipu AI に買収）、Alibaba Cloud、BizSeer で働いていました。2019年清華大学コンピュータサイエンス卒。
+プライベートでは自分の AI インフラを作っています。[y-agent](https://github.com/luohy15/y-agent) はオープンソースのエージェント編成ツールで、セッションツリー、ホットロード可能なモジュール、モデルとプロバイダーのルーティング、モデルとコーディングエージェントハーネスを比較するベンチマークモジュールを備えています。日常のワークフローを Telegram、ウェブ、DeepSeek Harness で動かしています。[Yovy](https://yovy.app) も作っていて、こちらは自分の個人エージェントアプリです。
 
-プライベートでもオープンソースをよくやっています — [y-agent](https://github.com/luohy15/y-agent) はシンプルなエージェントアプリで、[TradingAgents](https://github.com/TauricResearch/TradingAgents) というマルチエージェント LLM トレーディングフレームワークにも貢献しています。
+以前は Lingxin Intelligence（現在は LingX Intelligence）、Alibaba Cloud、BizSeer で働いていました。2019年清華大学コンピュータサイエンス卒。
 
 ## リンク
 

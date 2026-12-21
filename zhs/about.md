@@ -6,11 +6,11 @@
 
 写代码的，喜欢折腾 AI 工具，什么语言都想试试。
 
-目前在 [Alpha Vantage](https://www.alphavantage.co/)（YC S18）做工程师，主要搞实时金融数据的云基础设施和 LLM 数据处理相关的活。
+目前在 [Alpha Vantage](https://www.alphavantage.co/)（YC S18）做工程师，主要做 AI 驱动的金融工具。我在做 [trading-agents.ai](https://trading-agents.ai)（Alpha Vantage 部署的 [TradingAgents](https://github.com/TauricResearch/TradingAgents)，一个多 agent 的 LLM 金融交易分析框架）、[Alpha Vantage MCP Server](https://github.com/alphavantage/alpha_vantage_mcp) 和 [Congress Trades](https://congress-trades.ai)。
 
-之前在聆心智能（后来被智谱 AI 收购）、阿里云、必示科技待过。2019 年清华计算机系毕业。
+业余时间我在搭自己的个人 AI 基础设施。[y-agent](https://github.com/luohy15/y-agent) 是我开源的 agent 编排工具，包含 session tree、可热加载的模块、模型与 provider 路由，以及一个比较模型和 coding-agent harness 的 benchmark 模块。我每天在 Telegram、网页和 DeepSeek Harness 上用这套东西。我也在做 [Yovy](https://yovy.app)，我的个人 agent 应用。
 
-业余时间写开源比较多——[y-agent](https://github.com/luohy15/y-agent) 是我做的一个简单的 agent 应用，也参与了 [TradingAgents](https://github.com/TauricResearch/TradingAgents) 这个多 agent 交易框架的开发。
+之前在聆心智能（现 LingX Intelligence）、阿里云、必示科技待过。2019 年清华计算机系毕业。
 
 ## 找到我
 

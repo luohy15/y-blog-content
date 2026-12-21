@@ -2,7 +2,7 @@
 tags: [ai-agent]
 ---
 
-# How I Moved from Claude Code to DeepSeek Harness and Kept the Results About the Same
+# Why I Moved from Claude Code to DeepSeek Harness
 
 For most of this year, Claude Code did the work in my agent, and the model was Claude.
 
@@ -12,7 +12,9 @@ At the end of November and into early December, I changed both layers: Claude be
 
 **Open weights and open source.** A model doesn't quietly get dumber, and it doesn't disappear one day. I also increasingly think this is where things are heading. I've used Linux for years and ran Arch as my main desktop, so open source isn't new to me. I run my own agent, I can read the code, I have a pile of skills and rules I wrote myself, and I don't want to stake that whole workflow on one company's closed program.
 
-**DeepSeek has crossed the "good enough" line, so what's left to compare is speed and cost.** Once a model's intelligence clears the bar, the rest is fast and cheap. DeepSeek's fast service often runs at 1000+ tok/s, and that's what I actually wanted.
+**DeepSeek has crossed the "good enough" line, so what's left to compare is speed and cost.** Once a model's intelligence clears the bar, the rest is fast and cheap. I have my own benchmark module, and the tasks in it come from my day-to-day work. claude-opus-5.5 averages 7.8 (5 runs), and deepseek-v4.1-flash-1017 averages 7.0 (13 runs). Since these tasks are my own daily cases, DeepSeek and Opus are close in my experience. DeepSeek's fast service often runs at 1000+ tok/s, and that's what I actually wanted.
+
+![My benchmark comparison: claude-opus-5.5 averages 7.8 (5 runs), deepseek-v4.1-flash-1017 averages 7.0 (13 runs)](https://cdn.luohy15.com/images/claude-code-to-deepseek-harness/benchmark-model.jpg)
 
 ## How I switched
 
@@ -34,7 +36,11 @@ I can also cut in on a chat that's running. Headless `dsh` reads stdin until EOF
 
 ### Rules outside the request
 
-Once thinking was back, the quality difference was gone. Before the formal switch I went through a readiness check. Most of what was left had nothing to do with model quality.
+Once thinking was back, the quality difference was gone. On the same deepseek-v4.1-flash-1214, Claude Code averages 8.0 (12 runs) and `dsh` averages 7.8 (13 runs). Moving the harness from Claude Code to DSH didn't change much either.
+
+![My benchmark comparison: deepseek-v4.1-flash-1214 on claude_code averages 8.0 (12 runs), on dsh averages 7.8 (13 runs)](https://cdn.luohy15.com/images/claude-code-to-deepseek-harness/benchmark-harness.jpg)
+
+Before the formal switch I went through a readiness check. Most of what was left had nothing to do with model quality.
 
 - `dsh` reads user-level rules from `~/.agents/AGENTS.md`. Mine used to load through a `~/.claude/CLAUDE.md` symlink, which broke on `dsh`. Sessions got none of the todo, dispatch, or publishing rules.
 - Five SKILL.md files failed to parse because their descriptions weren't quoted, and `dsh` dropped `convert`, `dev`, `email`, `hr` and others from the catalog. Quoting them fixed it.

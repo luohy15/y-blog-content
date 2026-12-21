@@ -2,7 +2,7 @@
 tags: [ai-agent]
 ---
 
-# 从 Claude Code 换到 DeepSeek Harness，我怎么让效果差不多
+# 为什么我从 Claude Code 换到 DeepSeek Harness
 
 今年大部分时间，我的 agent 里干活的是 Claude Code，模型是 Claude。
 
@@ -12,7 +12,9 @@ tags: [ai-agent]
 
 **开放权重和开源。** 模型不会被悄悄降智，也不会哪天说没就没。我也越来越觉得这是方向。Linux 我用了很多年，Arch 当过主力桌面，开源对我来说不是新东西。我自己跑 agent，读得懂代码，手里有一堆自己定的 skill 和规则，也不想把整套工作流押在一家公司的闭源程序上。
 
-**DeepSeek 已经过了「够用」这条线，接下来比的是速度和成本。** 模型的智力一旦过关，剩下的就是快和便宜。DeepSeek 的快服务经常能跑到 1000+ tok/s，这个才是我真正想要的。
+**DeepSeek 已经过了「够用」这条线，接下来比的是速度和成本。** 模型的智力一旦过关，剩下的就是快和便宜。我自己有一个 benchmark 模块，题目就是我的日常任务。claude-opus-5.5 平均 7.8 分（5 次），deepseek-v4.1-flash-1017 平均 7.0 分（13 次）。因为这些题就是我的日常 case，所以在我看来 DeepSeek 和 Opus 差距不大。DeepSeek 的快服务经常能跑到 1000+ tok/s，这个才是我真正想要的。
+
+![自建 benchmark 对比图：claude-opus-5.5 平均 7.8（5 次），deepseek-v4.1-flash-1017 平均 7.0（13 次）](https://cdn.luohy15.com/images/claude-code-to-deepseek-harness/benchmark-model.jpg)
 
 ## 怎么换的
 
@@ -34,7 +36,11 @@ tags: [ai-agent]
 
 ### 再补上请求外面的规则
 
-thinking 补上，质量上的差别就没了。正式切之前，我过了一遍 readiness 检查。剩下的问题大多和模型质量无关。
+thinking 补上，质量上的差别就没了。同一个 deepseek-v4.1-flash-1214，走 Claude Code 平均 8.0 分（12 次），走 `dsh` 平均 7.8 分（13 次）。harness 从 Claude Code 换成 DSH，差距也不大。
+
+![自建 benchmark 对比图：deepseek-v4.1-flash-1214 走 claude_code 平均 8.0（12 次），走 dsh 平均 7.8（13 次）](https://cdn.luohy15.com/images/claude-code-to-deepseek-harness/benchmark-harness.jpg)
+
+正式切之前，我过了一遍 readiness 检查。剩下的问题大多和模型质量无关。
 
 - `dsh` 从 `~/.agents/AGENTS.md` 读用户级规则。我的规则原本靠 `~/.claude/CLAUDE.md` 这个软链接加载，到了 `dsh` 这边就断了。会话拿不到 todo、dispatch、发布规则。
 - 五个 SKILL.md 因为没加引号的 description 解析失败，`dsh` 直接把 `convert`、`dev`、`email`、`hr` 等从目录里丢了。加上引号就好。

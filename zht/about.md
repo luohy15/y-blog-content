@@ -10,7 +10,7 @@
 
 業餘時間我在建自己的個人 AI 基礎設施。[y-agent](https://github.com/luohy15/y-agent) 是我開源的 agent 編排工具，包含 session tree、可熱載入的模組、模型與 provider 路由，以及一個比較模型和 coding-agent harness 的 benchmark 模組。我每天在 Telegram、網頁和 DeepSeek Harness 上用這套東西。我也在做 [Yovy](https://yovy.app)，我的個人 agent 應用。
 
-之前在聆心智能（現 LingX Intelligence）、阿里雲、必示科技待過。2019 年清華計算機系畢業。
+之前在聆心智能（現聆芯智語）、阿里雲、必示科技待過。2019 年清華計算機系畢業。
 
 ## 找到我
 
